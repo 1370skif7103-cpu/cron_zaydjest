@@ -1,4 +1,5 @@
 name: Trigger News Collector via Browserless
+
 on:
   schedule:
     - cron: '0 * * * *'  # Запуск раз в час (UTC), чтобы экономить units
@@ -8,15 +9,16 @@ jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger collector with Browserless
+      - name: Trigger collector with Browserless (debug)
         env:
           BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
         run: |
-          curl -s -X POST \
+          echo "Token length: ${#BROWSERLESS_TOKEN}"
+          curl -v -X POST \
             "https://production-sfo.browserless.io/content?token=${BROWSERLESS_TOKEN}" \
             -H 'Cache-Control: no-cache' \
             -H 'Content-Type: application/json' \
             -d '{
               "url": "https://zaydjest.gt.tc/collect_rss.php",
               "stealth": true
-            }' > /dev/null
+            }'
