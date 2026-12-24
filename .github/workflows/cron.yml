@@ -2,7 +2,7 @@ name: Trigger News Collector
 
 on:
   schedule:
-    - cron: '*/30 * * * *'  # каждые 30 минут
+    - cron: '*/30 * * * *'  # каждые 30 минут (UTC)
   workflow_dispatch:
 
 jobs:
@@ -11,5 +11,24 @@ jobs:
     steps:
       - name: Call collector
         run: |
-          echo "=== Response headers ==="
-          curl -s -i "https://zaydjest.gt.tc/collect_rss.php" | head -80
+          set +e
+          HTTP_CODE=$(curl -sS -o /tmp/body.txt -w "%{http_code}" \
+            --max-time 60 \
+            --location \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" \
+            -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
+            -H "Accept-Language: ru-RU,ru;q=0.9,en;q=0.8" \
+            "https://zaydjest.gt.tc/collect_rss.php")
+          RC=$?
+          echo "curl exit code: $RC"
+          echo "HTTP status: $HTTP_CODE"
+          echo "Response size: $(wc -c < /tmp/body.txt) bytes"
+          echo "--- Response first 500 chars ---"
+          head -c 500 /tmp/body.txt
+          echo ""
+          echo "--- End ---"
+          # Показываем ошибку, если она есть
+          if [ "$RC" -ne 0 ]; then
+            echo "⚠️ curl failed with code $RC"
+            exit 1
+          fi
