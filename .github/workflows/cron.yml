@@ -9,16 +9,14 @@ jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger collector with Browserless (debug)
+      - name: Trigger collector with Browserless
         env:
           BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
         run: |
-          echo "Token length: ${#BROWSERLESS_TOKEN}"
-          curl -v -X POST \
+          curl -s -X POST \
             "https://production-sfo.browserless.io/content?token=${BROWSERLESS_TOKEN}" \
             -H 'Cache-Control: no-cache' \
             -H 'Content-Type: application/json' \
             -d '{
-              "url": "https://zaydjest.gt.tc/collect_rss.php",
-              "stealth": true
+              "url": "https://zaydjest.gt.tc/collect_rss.php"
             }'
