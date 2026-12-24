@@ -2,21 +2,23 @@ name: Trigger News Collector via Browserless
 
 on:
   schedule:
-    - cron: '0 * * * *'  # Запуск раз в час (UTC), чтобы экономить units
-  workflow_dispatch:       # Позволяет запускать вручную
+    - cron: '0 */2 * * *'  # Раз в 2 часа, чтобы экономить units
+  workflow_dispatch:
 
 jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger collector with Browserless
+      - name: Trigger collector with Browserless /unblock
         env:
           BROWSERLESS_TOKEN: ${{ secrets.BROWSERLESS_TOKEN }}
         run: |
           curl -s -X POST \
-            "https://production-sfo.browserless.io/content?token=${BROWSERLESS_TOKEN}" \
+            "https://production-sfo.browserless.io/unblock?token=${BROWSERLESS_TOKEN}" \
             -H 'Cache-Control: no-cache' \
             -H 'Content-Type: application/json' \
             -d '{
-              "url": "https://zaydjest.gt.tc/collect_rss.php"
+              "url": "https://zaydjest.gt.tc/collect_rss.php",
+              "content": true,
+              "cookies": false
             }'
