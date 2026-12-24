@@ -1,1 +1,13 @@
+name: Trigger News Collector
+on:
+  schedule:
+    - cron: '*/15 * * * *' # Запуск каждые 15 минут (время UTC)
+  workflow_dispatch: # Позволяет запускать вручную
 
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger collector URL
+        run: |
+          curl -s -L "https://zaydjest.gt.tc/collect_rss.php" > /dev/null
